@@ -1,6 +1,6 @@
 // Keeps every file of the app on the phone or laptop, so that it opens with no internet. The version changes whenever a
 // file does (command-centre/emergency_site.py writes it), and a phone picks up the new one the next time it's online.
-const VERSION = "emergency-4c4ed9d7fb";
+const VERSION = "emergency-af0e9d7422";
 const FILES = ["index.html", "app.js", "cards.js", "guides.js", "manual.js", "medical.js", "map.js", "map-view.js", "pdf.min.js", "pdf.worker.min.js",
   "atkinson-hyperlegible-latin-400-normal.woff2", "atkinson-hyperlegible-latin-700-normal.woff2", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
 
