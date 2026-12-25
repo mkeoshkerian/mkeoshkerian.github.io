@@ -10,11 +10,22 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script>
+/* Chrome's "Desktop site" setting lays every page out 980 wide, even on a phone, so it comes out at less than half size.
+   Measure against the phone's own screen instead: scale up to it, and choose the layout by the width that's really there. */
+function size() {
+  const r = document.documentElement, s = screen.width, k = Math.min(s, screen.height) < 600 && innerWidth > s * 1.2 ? innerWidth / s : 1, w = innerWidth / k;
+  r.style.zoom = k > 1 ? k.toFixed(3) : ''; r.style.setProperty('--vw', w / 100 + 'px'); r.dataset.w = w <= 460 ? 's' : w >= 900 ? 'l' : '';
+  if (size.at !== innerWidth || w >= 640) r.style.setProperty('--vh', innerHeight / k / 100 + 'px'); // left alone when only the keyboard or the address bar moves
+  size.at = innerWidth;
+}
+size(); for (const e of ['resize', 'load', 'pageshow']) addEventListener(e, size);
+</script>
 <style>
 @font-face{font-family:Atkinson;src:url(atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400}
 @font-face{font-family:Atkinson;src:url(atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700}
 :root{color-scheme:light dark;--sign:light-dark(#0b4ea2,#0c3b78);--deep:light-dark(#083a7a,#082a57);--bg:light-dark(#fff,#071527);--soft:light-dark(#e6effa,#10243d);--ink:light-dark(#0c1a2b,#edf3fb);--dim:light-dark(#48596e,#a5b6ca);--line:light-dark(#c3d2e4,#26405f);--red:light-dark(#c4161c,#b3151b);--redsoft:light-dark(#fdeaea,#36131a);--redink:light-dark(#a80f15,#ff9a9a);--hi:light-dark(#ffe45c,#ffe45c);--link:light-dark(#0b4ea2,#8fc0ff);--z:1}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{-webkit-text-size-adjust:100%;text-size-adjust:100%}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:calc(17px*var(--z))/1.5 Atkinson,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 h1,h2,h3,p,ul,ol{margin:0}h1,h2,h3{line-height:1.12;text-wrap:balance}button,input,select,textarea{font:inherit;color:inherit}
@@ -32,9 +43,9 @@ button{cursor:pointer;border:0;background:none;text-align:start}a{color:var(--li
 header{background:var(--sign);color:#fff;padding-top:env(safe-area-inset-top)}
 header .w{padding-block:14px 26px}
 .bar{display:flex;align-items:center;gap:10px;min-height:44px}.bar b{font-size:1.2em;flex:1}
-.bar svg{width:30px;height:30px}#close,#inst{min-height:44px;padding:0 14px;border-radius:10px;background:var(--deep);color:#fff;font-weight:700}.st:empty{display:none}@media(max-width:460px){.inside .bar:has(.st:not(:empty)) svg{display:none}}.st{font-size:.85em;padding:5px 11px;border-radius:99px;background:var(--deep)}
+.bar svg{width:30px;height:30px}#close,#inst{min-height:44px;padding:0 14px;border-radius:10px;background:var(--deep);color:#fff;font-weight:700}.st:empty{display:none}[data-w=s]{.inside .bar:has(.st:not(:empty)) svg{display:none}}.st{font-size:.85em;padding:5px 11px;border-radius:99px;background:var(--deep)}
 #zoom{min-width:44px;min-height:44px;font-weight:700;color:#fff;text-align:center}
-#ask h1{font-size:clamp(1.9em,6vw,2.9em);margin:16px 0 14px;max-width:16em}
+#ask h1{font-size:clamp(1.9em,calc(6*var(--vw)),2.9em);margin:16px 0 14px;max-width:16em}
 .q{display:flex;background:#fff;border-radius:14px;padding:6px;max-width:760px}
 .q input{flex:1;border:0;background:none;color:#0c1a2b;padding:10px 12px;font-size:1.1em;min-height:52px;outline-offset:-2px}
 .q input::placeholder{color:#5d6f84}.q button{background:var(--hi);color:#0c1a2b;font-weight:700;border-radius:10px;padding:0 20px}
@@ -53,7 +64,7 @@ main{padding-top:26px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:10px}
 .tile{background:var(--red);color:#fff;border-radius:12px;padding:14px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
 .tile b{font-size:1.14em;line-height:1.15}.tile span{font-size:.85em;line-height:1.3}.tile.h{background:var(--sign)}
-.ans{display:grid;gap:30px}@media(min-width:900px){.ans{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+.ans{display:grid;gap:30px}[data-w=l]{.ans{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
 .best h2{font-size:1.35em;margin-bottom:4px}.best .tx{font-size:1.1em;margin:14px 0;max-width:66ch;white-space:pre-line}
 mark{background:var(--hi);color:#0c1a2b;padding:.08em .16em;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .src{display:block;margin:0 0 14px}.more button.m{display:block;width:100%;padding:12px 0;border-top:1px solid var(--line)}.more b{display:block;color:var(--link)}
@@ -63,7 +74,7 @@ mark{background:var(--hi);color:#0c1a2b;padding:.08em .16em;border-radius:3px;bo
 </style>
 <main class="w" id="v" tabindex="-1" style="outline:none"></main>
 <style>
-.card h1{font-size:clamp(1.8em,6vw,2.6em);margin:14px 0 4px}.back{min-height:44px;font-weight:700;color:var(--link);padding:0}
+.card h1{font-size:clamp(1.8em,calc(6*var(--vw)),2.6em);margin:14px 0 4px}.back{min-height:44px;font-weight:700;color:var(--link);padding:0}
 .calls{margin:16px 0}.calls .b{font-size:1.1em;min-height:54px}.here{background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:16px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 18px}.tabs button{min-height:46px;padding:8px 16px;border-radius:10px;background:var(--soft);font-weight:700}.tabs [aria-selected=true]{background:var(--ink);color:var(--bg)}
 .steps{list-style:none;padding:0;counter-reset:s;max-width:64ch}.steps li{counter-increment:s;padding:13px 0 13px 54px;position:relative;font-size:1.13em;line-height:1.4;border-bottom:1px solid var(--line)}
@@ -86,7 +97,7 @@ mark{background:var(--hi);color:#0c1a2b;padding:.08em .16em;border-radius:3px;bo
 .pack{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}.pack p{color:var(--dim)}.pack .b{flex:none}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:20px;display:block;text-align:center;cursor:pointer}.drop b{color:var(--link);text-decoration:underline}.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop:focus-within{outline:3px solid var(--link)}
 .doc{max-width:70ch}.doc h1{font-size:2em;margin:12px 0 6px}.doc h2{font-size:1.25em;margin:26px 0 8px}.doc p{margin-bottom:.8em;overflow-wrap:anywhere}.doc .hit{background:var(--soft);border-radius:10px;padding:10px 12px;margin-inline:-12px}
-.mapbox{position:relative;margin:12px 0 0}#map{display:block;width:100%;height:min(62vh,620px);border-radius:14px;touch-action:none;cursor:grab;background:var(--soft)}#map:active{cursor:grabbing}
+.mapbox{position:relative;margin:12px 0 0}#map{display:block;width:100%;height:min(calc(62*var(--vh)),620px);border-radius:14px;touch-action:none;cursor:grab;background:var(--soft)}#map:active{cursor:grabbing}
 .mz{position:absolute;right:10px;top:10px;display:grid;gap:8px}.mz button{width:46px;height:46px;border-radius:10px;background:var(--bg);color:var(--ink);font-size:1.5em;font-weight:700;text-align:center;box-shadow:0 1px 5px #0005;display:grid;place-items:center}.mz svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .mt{min-height:3em;padding-top:10px}.lk{color:var(--link);min-height:32px;padding:0}
 .guides{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));column-gap:28px}
@@ -105,12 +116,12 @@ nav a[aria-current] svg{stroke-width:3}
 <a href="#places" data-v="places"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.300 7-11.500a7 7 0 0 0-14 0C5 14.700 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/></svg>Map</a>
 <a href="#library" data-v="library"><svg viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M14.500 4.500l4.500 15"/></svg>Library</a>
 </nav>
-<script src="cards.js?v=339fe80641"></script>
-<script src="manual.js?v=339fe80641"></script>
-<script src="medical.js?v=339fe80641"></script>
-<script src="guides.js?v=339fe80641"></script>
-<script src="map.js?v=339fe80641"></script>
-<script src="map-view.js?v=339fe80641"></script>
-<script src="app.js?v=339fe80641"></script>
+<script src="cards.js?v=4c4ed9d7fb"></script>
+<script src="manual.js?v=4c4ed9d7fb"></script>
+<script src="medical.js?v=4c4ed9d7fb"></script>
+<script src="guides.js?v=4c4ed9d7fb"></script>
+<script src="map.js?v=4c4ed9d7fb"></script>
+<script src="map-view.js?v=4c4ed9d7fb"></script>
+<script src="app.js?v=4c4ed9d7fb"></script>
 </body>
 </html>

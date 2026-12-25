@@ -401,7 +401,7 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); offer = e; st
 addEventListener("appinstalled", () => { offer = null; $("#inst").hidden = true; note("Installed. It's called Emergency on your home screen."); });
 $("#inst").onclick = async () => {
   if (offer) { const o = offer; offer = null; o.prompt(); await o.userChoice.catch(() => {}); return; }
-  note(/iphone|ipad/i.test(navigator.userAgent) ? "Tap the Share button, then Add to Home Screen." : "Open the browser's menu (three dots), then tap Add to home screen, then Install."); $("#msg").scrollIntoView({block: "center"});
+  note(/iphone|ipad/i.test(navigator.userAgent) ? "Tap the Share button, then Add to Home Screen." : "Open Chrome's menu (three dots), tap Install and create shortcut, then Install."); $("#msg").scrollIntoView({block: "center"});
 };
 
 /* ---------- status ---------- */

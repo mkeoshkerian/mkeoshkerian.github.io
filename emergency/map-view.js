@@ -102,17 +102,19 @@ const CityMap = (() => {
     const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
     const clamp = () => { view.k = Math.max(.007, Math.min(4, view.k)); view.x = Math.max(-2000, Math.min(48000, view.x)); view.y = Math.max(-3000, Math.min(34000, view.y)); };
     const zoom = (f, a = W / 2, b = H / 2) => { const mx = view.x + (a - W / 2) / view.k, my = view.y - (b - H / 2) / view.k; view.k *= f; clamp(); view.x = mx - (a - W / 2) / view.k; view.y = my + (b - H / 2) / view.k; clamp(); go(); };
-    const fit = () => { const r = cv.getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; X.setTransform(d, 0, 0, d, 0, 0); go(); };
+    const scale = () => cv.currentCSSZoom || 1; // the page is scaled up when Chrome shows a phone the desktop width
+    const spot = e => { const r = cv.getBoundingClientRect(), z = scale(); return [(e.clientX - r.left) / z, (e.clientY - r.top) / z]; };
+    const fit = () => { const r = cv.getBoundingClientRect(), z = scale(), d = Math.min(3, (devicePixelRatio || 1) * z); W = r.width / z; H = r.height / z; cv.width = W * d; cv.height = H * d; X.setTransform(d, 0, 0, d, 0, 0); go(); };
     new ResizeObserver(fit).observe(cv); matchMedia("(prefers-color-scheme:dark)").addEventListener("change", go);
     const P = new Map(); let moved = 0, tap = 0;
-    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.offsetX, e.offsetY]); if (P.size === 1) moved = 0; });
-    cv.addEventListener("pointermove", e => { const o = P.get(e.pointerId); if (!o) return; const n = [e.offsetX, e.offsetY];
+    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, spot(e)); if (P.size === 1) moved = 0; });
+    cv.addEventListener("pointermove", e => { const o = P.get(e.pointerId); if (!o) return; const n = spot(e);
       if (P.size === 1) { view.x -= (n[0] - o[0]) / view.k; view.y += (n[1] - o[1]) / view.k; moved += Math.hypot(n[0] - o[0], n[1] - o[1]); clamp(); go(); }
       else if (P.size === 2) { const z = [...P].find(q => q[0] !== e.pointerId)[1], d0 = Math.hypot(o[0] - z[0], o[1] - z[1]), d1 = Math.hypot(n[0] - z[0], n[1] - z[1]); view.x -= (n[0] - o[0]) / 2 / view.k; view.y += (n[1] - o[1]) / 2 / view.k; moved = 99; if (d0 > 5) zoom(d1 / d0, (n[0] + z[0]) / 2, (n[1] + z[1]) / 2); }
       P.set(e.pointerId, n); });
-    const up = e => { if (!P.delete(e.pointerId)) return; if (e.type === "pointerup" && !P.size && moved < 8) { if (e.timeStamp - tap < 320) { zoom(2, e.offsetX, e.offsetY); tap = 0; return; } tap = e.timeStamp; const x = view.x + (e.offsetX - W / 2) / view.k, y = view.y - (e.offsetY - H / 2) / view.k; let b = null, bd = 18 / view.k; for (const p of M.poi) { const d = Math.hypot(p.x - x, p.y - y); if (d < bd && view.k > .02) { bd = d; b = p; } } onTap(b ? {t: b.t, s: KIND[b.k] + (b.s ? ", " + b.s : "")} : view.k > .08 ? (n => n && n.d < 120 ? {t: n.st, s: n.x ? "Closest cross street: " + n.x : ""} : null)(near(x, y)) : null); } };
+    const up = e => { if (!P.delete(e.pointerId)) return; if (e.type === "pointerup" && !P.size && moved < 8) { const [a, b0] = spot(e); if (e.timeStamp - tap < 320) { zoom(2, a, b0); tap = 0; return; } tap = e.timeStamp; const x = view.x + (a - W / 2) / view.k, y = view.y - (b0 - H / 2) / view.k; let b = null, bd = 18 / view.k; for (const p of M.poi) { const d = Math.hypot(p.x - x, p.y - y); if (d < bd && view.k > .02) { bd = d; b = p; } } onTap(b ? {t: b.t, s: KIND[b.k] + (b.s ? ", " + b.s : "")} : view.k > .08 ? (n => n && n.d < 120 ? {t: n.st, s: n.x ? "Closest cross street: " + n.x : ""} : null)(near(x, y)) : null); } };
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
-    cv.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018)), e.offsetX, e.offsetY); }, {passive: false});
+    cv.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018)), ...spot(e)); }, {passive: false});
     cv.addEventListener("keydown", e => { const s = 90 / view.k, m = {ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s], ArrowDown: [0, -s]}[e.key]; if (m) { view.x += m[0]; view.y += m[1]; clamp(); go(); } else if (e.key === "+" || e.key === "=") zoom(1.5); else if (e.key === "-") zoom(1 / 1.5); else return; e.preventDefault(); });
     return {view, zoom, to(x, y, k) { view.x = x; view.y = y; if (k) view.k = k; clamp(); go(); }, setMe(p) { me = p; go(); }, setPin(p) { pin = p; go(); }, all() { const k = Math.min(W / 45000, H / 30000); this.to(23000, 14800, k); }};
   }
